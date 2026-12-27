@@ -4,18 +4,23 @@
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkWindowEvent.h"
 #include "NKEvent/NkKeyboardEvent.h"
+#include "NKGui/NKGui.h"
+#include "NKCanvas/UI/NkGuiCanvasBackend.h"
+#include "NKTime/NkClock.h"
 
 #include "NKCanvas/Core/NkContextDesc.h"
 #include "NKCanvas/Core/NkGraphicsApi.h"
 #include "NKCanvas/Renderer/Targets/NkRenderWindow.h"
 #include "NKCanvas/Renderer/Core/NkRenderer2D.h"
 
-#include "F:/projet_le_noel_sanglant/Neural2D/Network/entites/include/Road.h"
+#include "C:/Users/dell/Desktop/Neural2D/Network/entites/include/Road.h"
+#include "C:/Users/dell/Desktop/Neural2D/UI/include/Utilisateur.h"
 
 #include <chrono>
 
 using namespace nkentseu;
 using namespace nkentseu::renderer;
+using namespace nkentseu::nkgui;
 
 int nkmain(const NkEntryState& state)
 {
@@ -39,6 +44,13 @@ int nkmain(const NkEntryState& state)
     if (!target.IsValid())
         return -1;
 
+    // Initialiser l'interface et le réseau
+    Utilisateur utilisateur;
+    if (!utilisateur.initialiser(cible, cfg.width, cfg.height))
+    {
+        return 1;
+    }
+
     // CREATION DE LA ROUTE
     Road road;
 
@@ -49,6 +61,8 @@ int nkmain(const NkEntryState& state)
     auto previousTime = std::chrono::steady_clock::now();
 
     // BOUCLE PRINCIPALE
+
+    const float dt = 1.0f / 60.0f;
     while (window.IsOpen())
     {
         // CALCUL DU TEMPS ECOULE
@@ -70,7 +84,6 @@ int nkmain(const NkEntryState& state)
             {
                 window.Close();
             }
-
             // TOUCHE ENFONCEE
             else if (auto* kp = ev->As<NkKeyPressEvent>())
             {
@@ -87,6 +100,13 @@ int nkmain(const NkEntryState& state)
                 if (kr->GetKey() == NkKey::NK_W)
                     accelerate = false;
             }
+
+        utilisateur.gererEvenement(evenement);
+
+        // Mettre à jour le réseau, puis afficher l'interface
+        utilisateur.mettreAJour(dt);
+        utilisateur.afficher();
+
         }
 
         // MISE A JOUR DE LA ROUTE
@@ -102,6 +122,10 @@ int nkmain(const NkEntryState& state)
 
         // TA VOITURE POURRA ETRE DESSINEE ICI
         // Exemple : DessinerVoiture(renderer);
+
+        // Fermer l'interface avant de détruire la cible
+        utilisateur.fermer();
+
 
         // AFFICHER LE RESULTAT
         target.Display();
