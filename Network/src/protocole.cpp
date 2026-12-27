@@ -27,3 +27,33 @@ inline uint32 EcrireSnapshot(uint8* buffer, uint32 taille, const Snapshot& s) {
     w.WriteF32Q(s.vitesse2, 0.f, 80.f, 0.1f);
     return w.IsOverflowed() ? 0 : w.BytesWritten();
 }
+// Lire un snapshot depuis un paquet (même ordre, mêmes bornes)
+inline bool LireSnapshot(const uint8* data, uint32 taille, Snapshot& s) {
+    NkBitReader r(data, taille);
+    s.tempsCourse = r.ReadF32();
+    s.x1 = r.ReadF32Q(MONDE_MIN, MONDE_MAX, PRECISION_CM);
+    s.y1 = r.ReadF32Q(MONDE_MIN, MONDE_MAX, PRECISION_CM);
+    s.angle1 = r.ReadF32Q(0.f, 360.f, 0.5f);
+    s.vitesse1 = r.ReadF32Q(0.f, 80.f, 0.1f);
+    s.x2 = r.ReadF32Q(MONDE_MIN, MONDE_MAX, PRECISION_CM);
+    s.y2 = r.ReadF32Q(MONDE_MIN, MONDE_MAX, PRECISION_CM);
+    s.angle2 = r.ReadF32Q(0.f, 360.f, 0.5f);
+    s.vitesse2 = r.ReadF32Q(0.f, 80.f, 0.1f);
+    return !r.IsOverflowed();
+}
+
+// Écrire entrées (3 quantifiés ≈ 3+3+2 = 8 bits au total)
+inline uint32 EcrireEntrees(uint8* buffer, uint32 taille, const Entrees& e) {
+    NkBitWriter w(buffer, taille);
+    w.WriteF32Q(e.volant, -1.f, 1.f, 0.01f);
+    w.WriteF32Q(e.accelerateur, 0.f, 1.f, 0.01f);
+    return w.IsOverflowed() ? 0 : w.BytesWritten();
+}
+
+//  lire les entrées (3 quantifiés ≈ 3+3+2 = 8 bits au total)
+inline bool LireEntrees(const uint8* data, uint32 taille, Entrees& e) {
+    NkBitReader r(data, taille);
+    e.volant = r.ReadF32Q(-1.f, 1.f, 0.01f);
+    e.accelerateur = r.ReadF32Q(0.f, 1.f, 0.01f);
+    return !r.IsOverflowed();
+}
