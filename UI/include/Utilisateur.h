@@ -4,7 +4,7 @@
 #include "NKCanvas/Renderer/Targets/NkRenderWindow.h"
 #include <memory>
 
-enum class Scene { Menu, Heberger, Rejoindre, Jeu };
+enum class Scene { Menu, Heberger, Rejoindre, Jeu, game };
 
 class Utilisateur {
 public:

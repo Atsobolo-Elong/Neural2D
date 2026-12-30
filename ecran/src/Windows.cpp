@@ -46,7 +46,8 @@ int nkmain(const NkEntryState& state)
 
     // Initialiser l'interface et le réseau
     Utilisateur utilisateur;
-    if (!utilisateur.initialiser(cible, cfg.width, cfg.height))
+
+    if (!utilisateur.initialiser(target, 900, 400))
     {
         return 1;
     }
@@ -62,7 +63,7 @@ int nkmain(const NkEntryState& state)
 
     // BOUCLE PRINCIPALE
 
-    const float dt = 1.0f / 60.0f;
+    const float dt = 1.0f/ 60.0f;
     while (window.IsOpen())
     {
         // CALCUL DU TEMPS ECOULE
@@ -101,16 +102,14 @@ int nkmain(const NkEntryState& state)
                     accelerate = false;
             }
 
-        utilisateur.gererEvenement(evenement);
-
-        // Mettre à jour le réseau, puis afficher l'interface
-        utilisateur.mettreAJour(dt);
-        utilisateur.afficher();
-
+            utilisateur.gererEvenement(ev);
         }
 
         // MISE A JOUR DE LA ROUTE
-        road.Update(deltaTime, accelerate);
+        const Scene scene = utilisateur.getScene();
+        if (scene == Scene::Jeu){
+            road.Update(dt, accelerate);
+        }
 
         // EFFACER L'ECRAN
         target.Clear(NkColor2D{ 30, 30, 30, 255 });
@@ -118,18 +117,23 @@ int nkmain(const NkEntryState& state)
         NkRenderer2D& renderer = target.GetRenderer2D();
 
         // DESSINER LA ROUTE
-        road.Draw(renderer);
+        if (scene == Scene::Jeu){
+            road.Draw(renderer);
+        }
+
+        // Mettre à jour, puis afficher l'interface
+        utilisateur.mettreAJour(dt);
+        utilisateur.afficher();
 
         // TA VOITURE POURRA ETRE DESSINEE ICI
         // Exemple : DessinerVoiture(renderer);
 
-        // Fermer l'interface avant de détruire la cible
-        utilisateur.fermer();
-
-
         // AFFICHER LE RESULTAT
         target.Display();
     }
+
+    // Fermer l'interface avant de détruire la cible
+        utilisateur.fermer();
 
     return 0;
 }
