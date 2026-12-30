@@ -1,10 +1,12 @@
-#include "Utilisateur.h"
+#include "C:/Users/dell/Desktop/Neural2D/UI/include/Utilisateur.h"
 #include "NKEvent/NkMouseEvent.h"
 #include "NKEvent/NkKeyboardEvent.h"
 #include "NKEvent/NkWindowEvent.h"
 #include "NKGui/NKGui.h"
 #include "NKCanvas/UI/NkGuiCanvasBackend.h"
 #include "NKCanvas/Core/NkContextDesc.h"
+#include "NKCanvas/Renderer/Targets/NkRenderWindow.h"
+#include "NKCanvas/Renderer/Core/NkRenderer2D.h"
 #include <iostream>
 
 using namespace nkentseu;
@@ -94,6 +96,9 @@ void Utilisateur::afficher() {
             scene = Scene::Rejoindre;
         }
         Button(ui, "Test local (serveur + client dans ce programme)");
+        if(Button(ui, "Entrainement##btn-join")){
+            scene = Scene::Jeu;
+        }
         Spacer(ui, 0.f, 16.f);
         Text(ui, d->ligneEtat);
     } else if (scene == Scene::Rejoindre) {
