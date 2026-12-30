@@ -4,6 +4,9 @@
 #include "NKEvent/NkEventSystem.h"
 #include "NKEvent/NkWindowEvent.h"
 #include "NKEvent/NkKeyboardEvent.h"
+#include "NKGui/NKGui.h"
+#include "NKCanvas/UI/NkGuiCanvasBackend.h"
+#include "NKTime/NkClock.h"
 
 #include "NKCanvas/Core/NkContextDesc.h"
 #include "NKCanvas/Core/NkGraphicsApi.h"
@@ -11,11 +14,13 @@
 #include "NKCanvas/Renderer/Core/NkRenderer2D.h"
 
 #include "F:/projet_le_noel_sanglant/Neural2D/entites/include/Road.h"
+#include "C:/Users/dell/Desktop/Neural2D/UI/include/Utilisateur.h"
 
 #include <chrono>
 
 using namespace nkentseu;
 using namespace nkentseu::renderer;
+using namespace nkentseu::nkgui;
 
 int nkmain(const NkEntryState& state)
 {
@@ -39,6 +44,14 @@ int nkmain(const NkEntryState& state)
     if (!target.IsValid())
         return -1;
 
+    // Initialiser l'interface et le réseau
+    Utilisateur utilisateur;
+
+    if (!utilisateur.initialiser(target, 900, 400))
+    {
+        return 1;
+    }
+
     // CREATION DE LA ROUTE
     Road road;
 
@@ -49,6 +62,8 @@ int nkmain(const NkEntryState& state)
     auto previousTime = std::chrono::steady_clock::now();
 
     // BOUCLE PRINCIPALE
+
+    const float dt = 1.0f/ 60.0f;
     while (window.IsOpen())
     {
         // CALCUL DU TEMPS ECOULE
@@ -70,7 +85,6 @@ int nkmain(const NkEntryState& state)
             {
                 window.Close();
             }
-
             // TOUCHE ENFONCEE
             else if (auto* kp = ev->As<NkKeyPressEvent>())
             {
@@ -87,10 +101,15 @@ int nkmain(const NkEntryState& state)
                 if (kr->GetKey() == NkKey::NK_W)
                     accelerate = false;
             }
+
+            utilisateur.gererEvenement(ev);
         }
 
         // MISE A JOUR DE LA ROUTE
-        road.Update(deltaTime, accelerate);
+        const Scene scene = utilisateur.getScene();
+        if (scene == Scene::Jeu){
+            road.Update(dt, accelerate);
+        }
 
         // EFFACER L'ECRAN
         target.Clear(NkColor2D{ 30, 30, 30, 255 });
@@ -98,7 +117,13 @@ int nkmain(const NkEntryState& state)
         NkRenderer2D& renderer = target.GetRenderer2D();
 
         // DESSINER LA ROUTE
-        road.Draw(renderer);
+        if (scene == Scene::Jeu){
+            road.Draw(renderer);
+        }
+
+        // Mettre à jour, puis afficher l'interface
+        utilisateur.mettreAJour(dt);
+        utilisateur.afficher();
 
         // TA VOITURE POURRA ETRE DESSINEE ICI
         // Exemple : DessinerVoiture(renderer);
@@ -106,6 +131,9 @@ int nkmain(const NkEntryState& state)
         // AFFICHER LE RESULTAT
         target.Display();
     }
+
+    // Fermer l'interface avant de détruire la cible
+        utilisateur.fermer();
 
     return 0;
 }
