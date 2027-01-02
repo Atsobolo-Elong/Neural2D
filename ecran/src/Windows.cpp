@@ -13,17 +13,32 @@
 #include "NKCanvas/Renderer/Targets/NkRenderWindow.h"
 #include "NKCanvas/Renderer/Core/NkRenderer2D.h"
 
-#include "C:/Users/dell/Desktop/Neural2D/Network/entites/include/Road.h"
-#include "C:/Users/dell/Desktop/Neural2D/UI/include/Utilisateur.h"
+// header reseau
+#include "NKNetwork/Transport/NkSocket.h"
+#include "NKNetwork/Protocol/NkBitStream.h"
+#include "NKNetwork/Protocol/NkConnection.h"
+#include "NKLogger/NkLog.h"
+#include "F:/projet_le_noel_sanglant/Neural2D/Network/include/protocole.h"
+
+#include "F:/projet_le_noel_sanglant/Neural2D/entites/include/Road.h"
+#include "F:/projet_le_noel_sanglant/Neural2D/UI/include/Utilisateur.h"                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  
 
 #include <chrono>
 
 using namespace nkentseu;
+using namespace nkentseu::net;
 using namespace nkentseu::renderer;
 using namespace nkentseu::nkgui;
 
+
 int nkmain(const NkEntryState& state)
 {
+     // ── [1] Réseau : initialisé UNE fois, ici, pour les deux rôles. ─────────
+    if (NkSocket::PlatformInit() != NkNetResult::NK_NET_OK) {
+        logger.Error("[MENU] PlatformInit a echoue");
+        return 1;
+    }
+
     // CREATION DE LA FENETRE
     NkWindow window;
 
@@ -37,7 +52,7 @@ int nkmain(const NkEntryState& state)
 
     // INITIALISATION DU RENDERER
     NkContextDesc desc;
-    desc.api = NkGraphicsApi::NK_GFX_API_OPENGL;
+    desc.api = NkGraphicsApi::NK_GFX_API_DX11;
 
     NkRenderWindow target(window, desc);
 
@@ -76,7 +91,7 @@ int nkmain(const NkEntryState& state)
 
         // LIMITER LES GRANDES VARIATIONS DE TEMPS
         if (deltaTime > 0.05f)
-            deltaTime = 0.05f;
+           deltaTime = 0.05f;
 
         // GESTION DES EVENEMENTS
         while (NkEvent* ev = NkEvents().PollEvent())
@@ -122,7 +137,7 @@ int nkmain(const NkEntryState& state)
         }
 
         // Mettre à jour, puis afficher l'interface
-        utilisateur.mettreAJour(dt);
+        utilisateur.mettreAJour(deltaTime);
         utilisateur.afficher();
 
         // TA VOITURE POURRA ETRE DESSINEE ICI
@@ -134,6 +149,7 @@ int nkmain(const NkEntryState& state)
 
     // Fermer l'interface avant de détruire la cible
         utilisateur.fermer();
+         NkSocket::PlatformShutdown();
 
     return 0;
 }
