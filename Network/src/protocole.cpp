@@ -47,6 +47,7 @@ uint32 EcrireEntrees(uint8* buffer, uint32 taille, const Entrees& e) {
     NkBitWriter w(buffer, taille);
     w.WriteF32Q(e.volant, -1.f, 1.f, 0.01f);
     w.WriteF32Q(e.accelerateur, 0.f, 1.f, 0.01f);
+    w.WriteF32Q(e.frein,       0.f, 1.f, 0.01f);
     return w.IsOverflowed() ? 0 : w.BytesWritten();
 }
 
@@ -55,5 +56,7 @@ bool LireEntrees(const uint8* data, uint32 taille, Entrees& e) {
     NkBitReader r(data, taille);
     e.volant = r.ReadF32Q(-1.f, 1.f, 0.01f);
     e.accelerateur = r.ReadF32Q(0.f, 1.f, 0.01f);
+    e.frein        = r.ReadF32Q(0.f, 1.f, 0.01f);
+    return !r.IsOverflowed();
     return !r.IsOverflowed();
 }

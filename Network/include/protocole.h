@@ -2,13 +2,14 @@
 #include "NKNetwork/Protocol/NkBitStream.h"
 #include "NKNetwork/Protocol/NkConnection.h"
 #include "NKLogger/NkLog.h"
+#include "F:/projet_le_noel_sanglant/Neural2D/entites/include/Entity.h"
 
 using namespace nkentseu;
 using namespace nkentseu::net;
 
 
 
-// Les entrées d'un joueur : 3 nombres (volant, accélérateur, frein)
+/*/ Les entrées d'un joueur : 3 nombres (volant, accélérateur, frein)
 struct Entrees {
     float volant;        
     float accelerateur;  
@@ -20,7 +21,7 @@ struct Snapshot {
     float tempsCourse;                  // secondes écoulées
     float x1, y1, angle1, vitesse1;     // voiture de l'hôte
     float x2, y2, angle2, vitesse2;     // voiture du client
-};
+}; */
 
 // Écrire un snapshot dans un paquet (octets)
 uint32 EcrireSnapshot(uint8* buffer, uint32 taille, const Snapshot& s);
